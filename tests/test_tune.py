@@ -19,5 +19,5 @@ def test_choice_is_recorded_and_ties_prefer_the_earlier_setting(tmp_path):
     path = tmp_path / "choice.json"
     record = tune(frame(1), frame(2), ["x"], [], grid, path)
     assert record["chosen"] == grid[1]
-    assert [r["validation_auc"] for r in record["results"]][0] == 0.5
+    assert record["results"][0]["validation_auc"] == 0.5
     assert json.loads(path.read_text()) == record

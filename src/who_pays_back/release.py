@@ -4,7 +4,6 @@ from pathlib import Path
 
 from who_pays_back.app_data import load_result
 
-
 # Only the founder changes this, in a reviewed commit (docs/data_terms.md, position 2).
 REAL_PUBLICATION_CLEARED = False
 
