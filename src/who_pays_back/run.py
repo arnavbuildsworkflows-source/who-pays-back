@@ -107,7 +107,8 @@ def _execute(config: dict, out_dir: Path, synthetic: bool) -> dict:
         else config.get("source", "real data; source not stated in the run configuration"),
         "settings": {"cohorts": config["cohorts"], "cutoff": config["cutoff"],
                      "tree": choice["chosen"], "lgd_assumed": compared["logistic"]["el"]["lgd"]},
-        "inputs": {k: _sha256(config[f"{k}_path"]) for k in ("orig", "perf")},
+        "inputs": {k: _sha256(config[f"{k}_path"]) for k in ("orig", "perf")}
+        | {"config": _config_sha256(config)},
         "versions": {"python": platform.python_version()}
         | {p: version(p) for p in ("numpy", "pandas", "statsmodels", "diversification-fails")},
         "counts": counts,
@@ -133,6 +134,13 @@ def _execute(config: dict, out_dir: Path, synthetic: bool) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "result.json").write_text(json.dumps(result, indent=1, allow_nan=False) + "\n")
     return result
+
+
+def _config_sha256(config: dict) -> str:
+    """Hash of the mapping and cohort settings; file paths are left out."""
+    keys = ("orig_header", "perf_header", "orig_map", "perf_map", "cutoff", "cohorts")
+    text = json.dumps({k: config[k] for k in keys}, sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 def _sha256(path) -> str:

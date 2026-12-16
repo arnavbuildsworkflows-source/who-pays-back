@@ -63,3 +63,15 @@ def test_later_origination_row_cannot_remove_a_historical_loan(tmp_path):
         assert after[name].equals(before[name]), name
     assert counts["load"]["origination_rows_after_cutoff"] == 1
     assert counts["load"]["duplicate_origination_loans"] == 0
+
+
+def test_mapping_and_cohort_configuration_are_hashed(tmp_path):
+    orig, perf = write_synthetic(tmp_path / "in", per_year=1500)
+    base = config(orig, perf)
+    moved = config(shutil.copy(orig, tmp_path / "o2.txt"), shutil.copy(perf, tmp_path / "p2.txt"))
+    cohorts = base | {"cohorts": DEMO_COHORTS | {"test": [201701, 201711]}}
+    remapped = base | {"orig_map": base["orig_map"] | {"ltv": "cltv"}}
+    hashes = [_execute(c, tmp_path / str(i), synthetic=True)["inputs"]["config"]
+              for i, c in enumerate((base, moved, cohorts, remapped))]
+    assert len(hashes[0]) == 64 and hashes[0] == hashes[1]
+    assert len(set(hashes)) == 3

@@ -24,6 +24,9 @@ dataset page, in file order; the files themselves have no header row.
 }
 ```
 
+`result.json` records under `inputs` the SHA-256 of both files and, as `config`, of the
+headers, maps, cutoff and cohorts.
+
 Set `cutoff` to the release's performance cutoff and fix the cohorts after inspecting
 coverage and before fitting. Yearly sample files must be concatenated per type. The
 tree grid's minimum leaf sizes assume development cohorts of several thousand loans.
