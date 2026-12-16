@@ -59,9 +59,10 @@ From the repository root (relative paths in the configuration resolve from there
         app/streamlit_app.py --server.address localhost --browser.gatherUsageStats false
 
 The preflight only reads. It prints file, column and count problems, never row values.
-**The pipeline deletes** `result.json`, `memo.pdf`, `tune.json` and
-`scene2_credit.json` in `outputs/real/` before it starts, so copy any run you want to
-keep to another private folder. A real run writes no scene file and no loan sample.
+Before a real run starts, the pipeline moves the earlier `result.json`, `memo.pdf` and
+`tune.json` in `outputs/real/` to `outputs/real/previous/<UTC time>/`, so a failed rerun
+loses nothing and no old file looks current. Delete old folders yourself when you no
+longer need them. A real run writes no scene file and no loan sample.
 
 Keep the app bound to `localhost`: without it Streamlit can be reached from your
 network.
