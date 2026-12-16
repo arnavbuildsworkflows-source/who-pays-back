@@ -30,3 +30,10 @@ headers, maps, cutoff and cohorts.
 Set `cutoff` to the release's performance cutoff and fix the cohorts after inspecting
 coverage and before fitting. Yearly sample files must be concatenated per type. The
 tree grid's minimum leaf sizes assume development cohorts of several thousand loans.
+
+## Memory (open follow-up)
+Measured on 2026-12-15, SYNTHETIC files through loading, labelling and splitting only
+(no model fitting): 400,000 loans, 8,821,757 performance rows (212 MB, plus 26 MB
+origination) peaked at 1.52 GB resident (209 MB after imports) and took 45 s. Real files
+have many more columns, and `load.py` holds every field before selecting, so expect
+more. Measure on the real layout, or select columns while reading, before a full run.
