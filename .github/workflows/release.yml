@@ -35,6 +35,8 @@ jobs:
       # Fails here: no approved frozen input is provisioned to CI.
       - run: uv run python pipelines/run.py --config data/raw/config.json
       - run: uv run python -m who_pays_back.release outputs/real/result.json
-      - run: gh release create "$GITHUB_REF_NAME" outputs/real/memo.pdf outputs/real/scene2_credit.json --verify-tag
+      # No scene2_credit.json here: real-data export is refused (who_pays_back.export),
+      # so a real run never writes it. Add the asset only if publication is cleared.
+      - run: gh release create "$GITHUB_REF_NAME" outputs/real/memo.pdf --verify-tag
         env:
           GH_TOKEN: ${{ github.token }}
