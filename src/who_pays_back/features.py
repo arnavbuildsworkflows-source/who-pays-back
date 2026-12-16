@@ -18,7 +18,10 @@ def features(orig: pd.DataFrame) -> pd.DataFrame:
     """Return the allowlisted fields indexed by loan_id; anything else is left behind."""
     out = {}
     for name, code in NUMERIC_MISSING.items():
-        values = pd.to_numeric(orig[name].replace("", None), errors="raise").astype(float)
+        values = pd.to_numeric(orig[name].replace("", None), errors="coerce").astype(float)
+        bad = int((values.isna() & (orig[name] != "")).sum())
+        if bad:  # pandas' own message would echo a loan's value
+            raise ValueError(f"{name} holds non-numeric text in {bad} rows")
         out[name] = values.mask(values == code) if code is not None else values
     for name, code in CATEGORICAL_MISSING.items():
         out[name] = orig[name].mask(orig[name].isin(["", code]))

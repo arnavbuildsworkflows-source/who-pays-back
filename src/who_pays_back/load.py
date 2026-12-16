@@ -1,18 +1,33 @@
 """Read pipe-delimited origination and performance files with no header row."""
 import csv
+import os
+import sys
+from pathlib import Path
 
 import pandas as pd
 
 from who_pays_back.labels import HORIZON
 
 
-def _read(path, header: list[str], mapping: dict[str, str]) -> pd.DataFrame:
-    with open(path, newline="") as handle:
-        rows = list(csv.reader(handle, delimiter="|", quoting=csv.QUOTE_NONE))
-    if any(len(row) != len(header) for row in rows):
-        raise ValueError("row width does not match the file layout")
-    raw = pd.DataFrame(rows, columns=header, dtype=str)
-    return raw[list(mapping.values())].set_axis(list(mapping), axis=1)
+def as_paths(value) -> list:
+    """A configured input is one path or a list of paths, for example one per vintage."""
+    return [value] if isinstance(value, (str, os.PathLike)) else list(value)
+
+
+def _read(paths, header: list[str], mapping: dict[str, str]) -> pd.DataFrame:
+    """Keep only mapped columns. Any row of the wrong width stops the run: its fields
+    cannot be located, so it cannot be shown to be later than the cutoff."""
+    columns = [header.index(name) for name in mapping.values()]
+    rows = []
+    for path in as_paths(paths):
+        with open(path, newline="") as handle:
+            reader = csv.reader(handle, delimiter="|", quoting=csv.QUOTE_NONE)
+            for row in reader:
+                if len(row) != len(header):
+                    raise ValueError(f"{Path(path).name} line {reader.line_num}: {len(row)} "
+                                     f"fields, the file layout has {len(header)}")
+                rows.append(tuple(sys.intern(row[i]) for i in columns))
+    return pd.DataFrame(rows, columns=list(mapping), dtype=str)
 
 
 def _months(column: pd.Series) -> pd.Series:

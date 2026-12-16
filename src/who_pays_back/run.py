@@ -13,7 +13,7 @@ from who_pays_back.buckets import assign
 from who_pays_back.evaluate import compare
 from who_pays_back.features import CATEGORICAL, NUMERIC, features
 from who_pays_back.labels import label
-from who_pays_back.load import load
+from who_pays_back.load import as_paths, load
 from who_pays_back.logistic import LogisticPD
 from who_pays_back.sample import public_sample
 from who_pays_back.split import split
@@ -42,8 +42,9 @@ def run(config_path, out_dir) -> dict:
     require_private(Path(out_dir) / "result.json")
     config = json.loads(Path(config_path).read_text())
     for key in ("orig_path", "perf_path"):
-        if not Path(config[key]).is_file():
-            raise FileNotFoundError(f"approved input not found: {config[key]}")
+        for path in as_paths(config[key]):
+            if not Path(path).is_file():
+                raise FileNotFoundError(f"approved input not found: {path}")
     return _execute(config, Path(out_dir), synthetic=False)
 
 
@@ -84,7 +85,17 @@ def _summary(out: dict) -> dict:
     }
 
 
+def _input_hashes(config: dict) -> dict:
+    hashes = {k: [_sha256(p) for p in as_paths(config[f"{k}_path"])] for k in ("orig", "perf")}
+    for kind, values in hashes.items():
+        if len(set(values)) < len(values):
+            raise ValueError(f"the same {kind} file content is listed twice")
+    # A single path keeps the single-string form.
+    return {k: v if isinstance(config[f"{k}_path"], list) else v[0] for k, v in hashes.items()}
+
+
 def _execute(config: dict, out_dir: Path, synthetic: bool) -> dict:
+    inputs = _input_hashes(config)
     parts, counts = _prepare(config)
     choice = tune(parts["train"], parts["validation"], NUMERIC, CATEGORICAL, GRID,
                   out_dir / "tune.json")
@@ -110,8 +121,7 @@ def _execute(config: dict, out_dir: Path, synthetic: bool) -> dict:
         "settings": {"cohorts": config["cohorts"], "cutoff": config["cutoff"],
                      "tree": choice["chosen"], "lgd_assumed": compared["logistic"]["el"]["lgd"],
                      "logistic_dropped_columns": models["logistic"].dropped},
-        "inputs": {k: _sha256(config[f"{k}_path"]) for k in ("orig", "perf")}
-        | {"config": _config_sha256(config)},
+        "inputs": inputs | {"config": _config_sha256(config)},
         "versions": {"python": platform.python_version()}
         | {p: version(p) for p in ("numpy", "pandas", "statsmodels", "diversification-fails")},
         "counts": counts,
@@ -147,4 +157,5 @@ def _config_sha256(config: dict) -> str:
 
 
 def _sha256(path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    with open(path, "rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
