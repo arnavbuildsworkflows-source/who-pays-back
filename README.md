@@ -11,7 +11,7 @@ about real mortgages. No real loan data has been used.
 Which loans default, and is the model that says so right on later loans?
 
 ## Method
-- Default: 90+ days past due, or a credit-event payoff code, within 24 months
+- Default: 90+ days past due, status RA, or zero-balance code 02, 03, 09, within 24 months
   ([definition](docs/credit.md)).
 - Logistic regression champion; Gini decision tree written from scratch as challenger.
 - Chronological train, validation and test cohorts; labels must be known before use.
