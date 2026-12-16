@@ -57,8 +57,9 @@ def _sections(result: dict) -> dict[str, str]:
     calibration = "; ".join(
         f"{r['b']}: {r['pd_mean']:.1%}/{r['default_rate']:.1%} {r['verdict']}" if r["n"]
         else f"{r['b']}: empty" for r in champion["buckets"])
+    show = lambda v: "unavailable" if v is None else f"{v:.3f}"
     metrics = "; ".join(
-        f"{n}: AUC {m['auc']:.3f}, KS {m['ks']:.3f}, PSI {m['psi']:.4f}, EL USD "
+        f"{n}: AUC {show(m['auc'])}, KS {show(m['ks'])}, PSI {m['psi']:.4f}, EL USD "
         f"{m['el']['total']:,.0f}" for n, m in (("logistic", champion), ("tree", tree)))
     return {
         "Question and data": f"Which loans default, and is the PD model right? {label} Default is "

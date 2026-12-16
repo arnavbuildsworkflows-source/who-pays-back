@@ -18,6 +18,9 @@ def export_scene(result: dict, out_path, commit: str) -> Path:
     if not result["synthetic"]:
         raise PermissionError("real-data publication is not permitted (docs/data_terms.md)")
     champion, cohorts = result["models"]["logistic"], result["settings"]["cohorts"]
+    if any(m["auc"] is None or m["ks"] is None for m in result["models"].values()):
+        raise PublicationBlocked("test cohort has one outcome, AUC and KS unavailable; "
+                                 "scene withheld")
     empty = [str(row["b"]) for row in champion["buckets"] if not row["n"]]
     if empty:
         raise PublicationBlocked(f"champion bucket(s) {', '.join(empty)} empty; scene withheld")

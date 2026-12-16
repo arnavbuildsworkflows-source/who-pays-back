@@ -124,8 +124,10 @@ def _execute(config: dict, out_dir: Path, synthetic: bool) -> dict:
         result["sample"] = public_sample(rows, synthetic=True)
     failed = sum(champion["buckets"]["verdict"] == "fail")
     prefix = "SYNTHETIC data: " if synthetic else ""
+    ranking = "AUC unavailable (test cohort has one outcome)" if champion["auc"] is None \
+        else f"AUC {champion['auc']:.2f}"
     result["headline"] = (
-        f"{prefix}the logistic model scores AUC {champion['auc']:.2f} on {len(test):,} later "
+        f"{prefix}the logistic model scores {ranking} on {len(test):,} later "
         f"loans and fails calibration in {failed} of 10 buckets."
     )
     out_dir.mkdir(parents=True, exist_ok=True)
