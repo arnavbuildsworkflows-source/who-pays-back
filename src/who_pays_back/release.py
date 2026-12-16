@@ -5,7 +5,13 @@ from pathlib import Path
 from who_pays_back.app_data import load_result
 
 
+# Only the founder changes this, in a reviewed commit (docs/data_terms.md, position 2).
+REAL_PUBLICATION_CLEARED = False
+
+
 def check(result: dict, readme: str, *, dry_run: bool) -> None:
+    if not result["synthetic"] and not REAL_PUBLICATION_CLEARED:
+        raise RuntimeError("publication of real results is not cleared (docs/data_terms.md)")
     if result["synthetic"] and not dry_run:
         raise RuntimeError("synthetic results cannot be released as production")
     if result["headline"] not in readme:
