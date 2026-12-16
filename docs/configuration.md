@@ -17,6 +17,7 @@ dataset page, in file order; the files themselves have no header row.
                "purpose": "...", "channel": "...", "property_type": "..."},
   "perf_map": {"loan_id": "...", "period": "...", "delinquency": "...",
                "zero_balance_code": "..."},
+  "source": "dataset name, release and file names",
   "cutoff": 202509,
   "cohorts": {"train": [200901, 201012], "validation": [201301, 201312],
               "test": [201701, 201712]}

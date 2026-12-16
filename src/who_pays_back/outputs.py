@@ -17,7 +17,9 @@ def _commit() -> str:
 def build(root: Path, config: str | None = None, per_year: int = 4000) -> Path:
     out = Path(root) / "outputs" / ("real" if config else "demo")
     result = run(config, out) if config else run_demo(out, per_year)
-    if result["synthetic"]:
-        export_scene(result, out / "scene2_credit.json", _commit())
     write_memo(result, out / "memo.pdf")
+    scene = out / "scene2_credit.json"
+    scene.unlink(missing_ok=True)  # never leave a scene file from an earlier run
+    if result["synthetic"]:
+        export_scene(result, scene, _commit())
     return out

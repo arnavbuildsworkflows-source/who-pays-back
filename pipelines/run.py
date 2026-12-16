@@ -5,6 +5,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from who_pays_back.export import PublicationBlocked
 from who_pays_back.outputs import build
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,5 +18,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         print(build(ROOT, args.config))
-    except FileNotFoundError as error:
+    except (FileNotFoundError, PublicationBlocked) as error:
         sys.exit(str(error))

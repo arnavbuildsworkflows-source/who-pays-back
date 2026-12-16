@@ -4,6 +4,20 @@ from pathlib import Path
 from riskcore.report import Finding, Scorecard, TestResult, render_memo
 
 
+def _cause(flagged: list[dict]) -> str:
+    missing = [t["name"] for t in flagged if t["verdict"] == "unavailable"]
+    empty = [name for name in missing if name.startswith("bucket_")]
+    other = [name for name in missing if name not in empty]
+    text = []
+    if empty:
+        text.append(f"{', '.join(empty)} unavailable because the bucket is empty.")
+    if other:
+        text.append(f"{', '.join(other)} could not be computed.")
+    if len(missing) < len(flagged):
+        text.append("Cause of the other exceptions is not established.")
+    return " ".join(text)
+
+
 def findings(result: dict) -> list[Finding]:
     champion, challenger = result["models"]["logistic"], result["models"]["tree"]
     rows = [r for r in champion["buckets"] if r["n"]]
@@ -29,9 +43,7 @@ def findings(result: dict) -> list[Finding]:
                                              else "") for t in flagged)
         out.append(Finding(
             f"{name} scorecard exceptions", numbers, verdict,
-            "Buckets reported unavailable are empty because of tied scores; causes of the "
-            "other exceptions are not established." if "unavailable" in verdicts
-            else "Cause not established.",
+            _cause(flagged),
             "Do not retune on this test set; review on the next out-of-time cohort.",
         ))
     return out
@@ -41,7 +53,7 @@ def _sections(result: dict) -> dict[str, str]:
     champion, tree = result["models"]["logistic"], result["models"]["tree"]
     cohorts, counts = result["settings"]["cohorts"], result["counts"]
     label = "SYNTHETIC data; not evidence about real mortgages." if result["synthetic"] else \
-        "Freddie Mac data. Local use only; publication is not cleared."
+        f"Data: {result['source']}. Local use only; publication is not cleared."
     calibration = "; ".join(
         f"{r['b']}: {r['pd_mean']:.1%}/{r['default_rate']:.1%} {r['verdict']}" if r["n"]
         else f"{r['b']}: empty" for r in champion["buckets"])

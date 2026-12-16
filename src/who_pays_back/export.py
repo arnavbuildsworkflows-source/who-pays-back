@@ -10,10 +10,17 @@ SCHEMA = Path(__file__).resolve().parents[2] / "web" / "scene2_credit.schema.jso
 BUCKET_KEYS = ("b", "n", "pd_mean", "default_rate", "ci", "binom_p", "verdict")
 
 
+class PublicationBlocked(ValueError):
+    pass
+
+
 def export_scene(result: dict, out_path, commit: str) -> Path:
     if not result["synthetic"]:
         raise PermissionError("real-data publication is not permitted (docs/data_terms.md)")
     champion, cohorts = result["models"]["logistic"], result["settings"]["cohorts"]
+    empty = [str(row["b"]) for row in champion["buckets"] if not row["n"]]
+    if empty:
+        raise PublicationBlocked(f"champion bucket(s) {', '.join(empty)} empty; scene withheld")
     years = lambda start, end: f"{start // 100}-{end // 100}"
     payload = {
         "loans": result["sample"],
