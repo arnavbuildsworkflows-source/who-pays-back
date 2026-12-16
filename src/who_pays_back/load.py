@@ -37,6 +37,10 @@ def load(orig_path, perf_path, orig_header, perf_header, orig_map, perf_map, cut
         raise ValueError("empty loan identifier")
     orig["first_payment"] = _months(orig["first_payment"])
     perf["period"] = _months(perf["period"])
+    # A row dated after the cutoff does not duplicate a loan already known by then.
+    future = orig["first_payment"] > cutoff if cutoff else orig["first_payment"] < 0
+    repeat = future & orig["loan_id"].isin(orig.loc[~future, "loan_id"])
+    orig = orig[~repeat]
     bad_orig = set(orig.loc[orig["loan_id"].duplicated(), "loan_id"])
     first = orig[~orig["loan_id"].isin(bad_orig)].set_index("loan_id")["first_payment"]
     start = perf["loan_id"].map(first)
@@ -52,7 +56,8 @@ def load(orig_path, perf_path, orig_header, perf_header, orig_map, perf_map, cut
         "orphan_rows": int(orphan.sum()),
     }
     if cutoff:
-        counts |= {"rows_after_cutoff": int(late.sum()),
+        counts |= {"origination_rows_after_cutoff": int(repeat.sum()),
+                   "rows_after_cutoff": int(late.sum()),
                    "rows_outside_horizon": int(outside.sum())}
     orig = orig[~orig["loan_id"].isin(bad_orig | bad_month)].reset_index(drop=True)
     perf = eligible[eligible["loan_id"].isin(orig["loan_id"])].reset_index(drop=True)

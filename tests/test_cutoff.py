@@ -47,3 +47,19 @@ def test_duplicates_are_flagged_only_inside_the_horizon(tmp_path, period, flagge
         {"loan_id": "id", "period": "period", "delinquency": "dlq", "zero_balance_code": "zb"},
         cutoff=CUTOFF)
     assert counts["duplicate_month_loans"] == flagged and len(orig) == 1 - flagged
+
+
+def test_later_origination_row_cannot_remove_a_historical_loan(tmp_path):
+    orig, perf = write_synthetic(tmp_path / "in", per_year=1500)
+    before, _ = _prepare(config(orig, perf))
+    loan = before["train"].index[0]
+    row = next(r for r in orig.read_text().splitlines() if r.startswith(loan + "|")).split("|")
+    row[1] = "202601"
+    late = shutil.copy(orig, tmp_path / "late.txt")
+    with open(late, "a") as handle:
+        handle.write("|".join(row) + "\n")
+    after, counts = _prepare(config(late, perf))
+    for name in before:
+        assert after[name].equals(before[name]), name
+    assert counts["load"]["origination_rows_after_cutoff"] == 1
+    assert counts["load"]["duplicate_origination_loans"] == 0
