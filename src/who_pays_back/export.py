@@ -1,0 +1,32 @@
+"""Turn an internal result into scene2_credit.json through the shared writer."""
+from datetime import date
+from pathlib import Path
+
+from riskcore.web import Meta, write_results
+
+SCHEMA = Path(__file__).resolve().parents[2] / "web" / "scene2_credit.schema.json"
+BUCKET_KEYS = ("b", "n", "pd_mean", "default_rate", "ci", "binom_p", "verdict")
+
+
+def export_scene(result: dict, out_path, commit: str) -> Path:
+    if not result["synthetic"]:
+        raise PermissionError("real-data publication is not permitted (docs/data_terms.md)")
+    champion, cohorts = result["models"]["logistic"], result["settings"]["cohorts"]
+    years = lambda start, end: f"{start // 100}-{end // 100}"
+    payload = {
+        "loans": result["sample"],
+        "buckets": [{k: row[k] for k in BUCKET_KEYS} for row in champion["buckets"]],
+        "metrics": {
+            "auc": champion["auc"], "ks": champion["ks"], "psi": champion["psi"],
+            "challenger_auc": result["models"]["tree"]["auc"],
+            "train_period": years(cohorts["train"][0], cohorts["validation"][1]),
+            "test_period": years(*cohorts["test"]),
+        },
+        "el": {"total": champion["el"]["total"],
+               "by_bucket": [{"b": i, "el": v} for i, v in enumerate(champion["el"]["by_bucket"], 1)]},
+        "headline": result["headline"],
+    }
+    meta = Meta("scene2_credit/1.0", "who-pays-back", "demo", commit, date.today().isoformat(),
+                "SYNTHETIC generator in who_pays_back.synthetic",
+                "SYNTHETIC sample data; not evidence about real mortgages")
+    return write_results(meta, payload, SCHEMA, out_path)
