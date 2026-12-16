@@ -6,6 +6,11 @@ AVAILABILITY_LAG = 6
 DEFAULT_CODES = {"02", "03", "09"}
 REMOVED_CODES = {"15", "16", "96"}
 COVID = (202003, 202109)
+# The one wording of the rule below, shown by the app and the memo.
+DEFAULT_DEFINITION = (
+    f"Default: 90+ days past due, status RA, or zero-balance code "
+    f"{', '.join(sorted(DEFAULT_CODES))}, within {HORIZON} months."
+)
 
 
 def add_months(month: int, n: int) -> int:

@@ -23,3 +23,11 @@ def test_app_explains_a_missing_run(tmp_path, monkeypatch):
     monkeypatch.setenv("WHO_PAYS_BACK_RESULT", str(tmp_path / "none.json"))
     app = AppTest.from_file(APP, default_timeout=60).run()
     assert not app.exception and "pipelines/run.py" in app.error[0].value
+
+
+def test_app_default_definition_matches_the_labels(tmp_path, monkeypatch):
+    run_demo(tmp_path, per_year=1500)
+    monkeypatch.setenv("WHO_PAYS_BACK_RESULT", str(tmp_path / "result.json"))
+    caption = AppTest.from_file(APP, default_timeout=60).run().caption[0].value
+    for phrase in ("90+ days past due", "RA", "02", "03", "09", "24 months"):
+        assert phrase in caption

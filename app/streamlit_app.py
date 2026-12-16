@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from who_pays_back.app_data import load_result
+from who_pays_back.labels import DEFAULT_DEFINITION
 from who_pays_back.loss import basis
 
 DEFAULT = Path(__file__).resolve().parents[1] / "outputs" / "demo" / "result.json"
@@ -21,8 +22,8 @@ except (FileNotFoundError, ValueError) as error:
 if result["synthetic"]:
     st.warning("SYNTHETIC data: not evidence about real mortgages.")
 cohorts = result["settings"]["cohorts"]
-st.caption(f"Test cohort {cohorts['test'][0]} to {cohorts['test'][1]}. Default: 90+ days past "
-           f"due within 24 months. {basis(result['settings']['lgd_assumed'])}")
+st.caption(f"Test cohort {cohorts['test'][0]} to {cohorts['test'][1]}. {DEFAULT_DEFINITION} "
+           f"{basis(result['settings']['lgd_assumed'])}")
 name = st.selectbox("Model", list(result["models"]))
 model = result["models"][name]
 st.subheader(f"Calibration by bucket (rating: {model['rating']})")
