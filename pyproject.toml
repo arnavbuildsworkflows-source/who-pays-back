@@ -6,7 +6,10 @@ build-backend = "setuptools.build_meta"
 name = "who-pays-back"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = ["diversification-fails"]
+
+[tool.uv.sources]
+diversification-fails = { path = "../diversification-fails", editable = true }
 
 [dependency-groups]
 dev = ["pytest"]
