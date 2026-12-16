@@ -80,3 +80,15 @@ def test_mapping_and_cohort_configuration_are_hashed(tmp_path):
               for i, c in enumerate((base, moved, cohorts, remapped))]
     assert len(hashes[0]) == 64 and hashes[0] == hashes[1]
     assert len(set(hashes)) == 3
+
+
+@pytest.mark.parametrize("period", [201912, 202201, 202601])
+def test_duplicates_outside_the_window_are_counted_separately(tmp_path, period):
+    (tmp_path / "o.txt").write_text("A|202001\n")
+    (tmp_path / "p.txt").write_text(f"A|{period}|0|\n" * 2)
+    orig, _, counts = load(
+        tmp_path / "o.txt", tmp_path / "p.txt", ["id", "first"], ["id", "period", "dlq", "zb"],
+        {"loan_id": "id", "first_payment": "first"},
+        {"loan_id": "id", "period": "period", "delinquency": "dlq", "zero_balance_code": "zb"},
+        cutoff=CUTOFF)
+    assert counts["duplicate_month_loans_outside_window"] == 1 and len(orig) == 1

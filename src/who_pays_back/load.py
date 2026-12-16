@@ -49,6 +49,8 @@ def load(orig_path, perf_path, orig_header, perf_header, orig_map, perf_map, cut
     outside = ~late & ((offset < 0) | (offset >= HORIZON))
     eligible = perf[~late & ~outside]
     bad_month = set(eligible.loc[eligible.duplicated(["loan_id", "period"]), "loan_id"])
+    aside = perf[late | outside]
+    bad_aside = set(aside.loc[aside.duplicated(["loan_id", "period"]), "loan_id"])
     orphan = ~perf["loan_id"].isin(orig["loan_id"])
     counts = {
         "duplicate_month_loans": len(bad_month),
@@ -58,7 +60,8 @@ def load(orig_path, perf_path, orig_header, perf_header, orig_map, perf_map, cut
     if cutoff:
         counts |= {"origination_rows_after_cutoff": int(repeat.sum()),
                    "rows_after_cutoff": int(late.sum()),
-                   "rows_outside_horizon": int(outside.sum())}
+                   "rows_outside_horizon": int(outside.sum()),
+                   "duplicate_month_loans_outside_window": len(bad_aside)}
     orig = orig[~orig["loan_id"].isin(bad_orig | bad_month)].reset_index(drop=True)
     perf = eligible[eligible["loan_id"].isin(orig["loan_id"])].reset_index(drop=True)
     return orig, perf, counts
