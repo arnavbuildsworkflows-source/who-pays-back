@@ -11,6 +11,6 @@ Blocked on the founder: registration and terms review, download, field mapping c
 publication rights, repository licence, remote and pinned riskcore (CI has never run),
 release. File names and layout are unverified.
 
-Check: `uv run --locked pytest -q` (131 passed) and `uvx ruff@0.17.7 check .`.
+Check: `uv run --locked pytest -q` (141 passed) and `uvx ruff@0.17.7 check .`.
 
 Commit rule: no automated attribution lines. No automated requests to Freddie Mac sites.

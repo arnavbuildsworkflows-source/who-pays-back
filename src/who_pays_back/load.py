@@ -11,7 +11,11 @@ from who_pays_back.labels import HORIZON
 
 def as_paths(value) -> list:
     """A configured input is one path or a list of paths, for example one per vintage."""
-    return [value] if isinstance(value, (str, os.PathLike)) else list(value)
+    paths = [value] if isinstance(value, (str, os.PathLike)) else value
+    if not (isinstance(paths, list) and paths
+            and all(isinstance(p, (str, os.PathLike)) for p in paths)):
+        raise ValueError("an input path must be a file path or a non-empty list of them")
+    return paths
 
 
 def _read(paths, header: list[str], mapping: dict[str, str]) -> pd.DataFrame:

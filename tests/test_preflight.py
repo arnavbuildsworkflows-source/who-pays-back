@@ -5,7 +5,13 @@ from pathlib import Path
 import pytest
 
 from who_pays_back.preflight import preflight
-from who_pays_back.run import DEMO_COHORTS, ORIG_HEADER, PERF_HEADER, write_synthetic
+from who_pays_back.run import (
+    DEMO_COHORTS,
+    ORIG_HEADER,
+    PERF_HEADER,
+    _execute,
+    write_synthetic,
+)
 from who_pays_back.synthetic import CUTOFF
 
 TEMPLATE = Path(__file__).parents[1] / "config" / "real.template.json"
@@ -82,3 +88,21 @@ def test_the_committed_template_names_the_fields_and_is_reported_incomplete():
     assert set(template["perf_map"]) == set(PERF_HEADER)
     found = "\n".join(preflight(TEMPLATE))
     assert "placeholder" in found and "cutoff" in found
+
+
+@pytest.mark.parametrize("value", ["1_000", "inf", "-Infinity", "nan", "1e999"])
+def test_preflight_and_run_reject_the_same_numbers(setup, tmp_path, value):
+    check, config, orig, _ = setup
+    rows = orig.read_text().splitlines()
+    cells = rows[0].split("|")
+    cells[ORIG_HEADER.index("credit_score")] = value
+    orig.write_text("\n".join(["|".join(cells), *rows[1:]]) + "\n")
+    assert "1 non-numeric credit_score" in "\n".join(check())
+    with pytest.raises(ValueError, match="credit_score holds non-numeric"):
+        _execute(config, tmp_path / "out", synthetic=True)
+
+
+@pytest.mark.parametrize("value", [None, 5, [None], []])
+def test_unusable_input_paths_are_problems_not_crashes(setup, value):
+    check, *_ = setup
+    assert "orig_path must be a file path" in "\n".join(check(orig_path=value))

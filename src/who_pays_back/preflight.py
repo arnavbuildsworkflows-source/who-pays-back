@@ -7,7 +7,7 @@ from pathlib import Path
 
 from riskcore.web import require_private
 
-from who_pays_back.features import CATEGORICAL, NUMERIC
+from who_pays_back.features import CATEGORICAL, NUMERIC, is_number
 from who_pays_back.labels import DEFAULT_CODES, REMOVED_CODES
 from who_pays_back.load import as_paths
 from who_pays_back.run import _sha256
@@ -24,13 +24,6 @@ def _is_month(value) -> bool:
     return isinstance(value, int) and MONTH.fullmatch(str(value)) is not None
 
 
-def _is_number(text: str) -> bool:
-    try:
-        return text == "" or float(text) == float(text)
-    except ValueError:
-        return False
-
-
 RULES = {
     "loan_id": (bool, "{n} empty loan identifier(s)"),
     "first_payment": (MONTH.fullmatch, "{n} first_payment value(s) not YYYYMM"),
@@ -39,7 +32,7 @@ RULES = {
                     "{n} unrecognised delinquency status(es), see docs/credit.md"),
     "zero_balance_code": (ZERO_CODES.__contains__,
                           "{n} unrecognised zero_balance_code(s), codes must be two digits"),
-} | {name: (_is_number, "{n} non-numeric " + name + " value(s)") for name in NUMERIC}
+} | {name: (is_number, "{n} non-numeric " + name + " value(s)") for name in NUMERIC}
 
 
 def _columns(config: dict, kind: str, problems: list) -> dict | None:
@@ -122,7 +115,13 @@ def preflight(config_path) -> list[str]:
     for kind in ("orig", "perf"):
         columns = _columns(config, kind, problems)
         hashes, found = [], Counter()
-        for path in map(Path, as_paths(config.get(f"{kind}_path", []))):
+        paths = []
+        if f"{kind}_path" in config:
+            try:
+                paths = as_paths(config[f"{kind}_path"])
+            except ValueError:
+                problems.append(f"{kind}_path must be a file path or a non-empty list of them")
+        for path in map(Path, paths):
             if not path.is_file():
                 problems.append(f"{kind} file not found: {path}")
                 continue
