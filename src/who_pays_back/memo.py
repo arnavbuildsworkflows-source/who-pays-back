@@ -5,7 +5,6 @@ from riskcore.report import Finding, Scorecard, TestResult, render_memo
 from riskcore.web import require_private
 
 from who_pays_back.app_data import is_synthetic
-
 from who_pays_back.labels import AVAILABILITY_LAG, DEFAULT_DEFINITION
 
 
