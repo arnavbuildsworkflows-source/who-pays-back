@@ -20,6 +20,7 @@ from who_pays_back.synthetic import CUTOFF, ORIG_HEADER, PERF_HEADER, write_synt
 from who_pays_back.tree import TreePD
 from who_pays_back.tune import GRID, tune
 
+RESULT_SCHEMA = "credit_result/1"
 DEMO_COHORTS = {"train": [200901, 201012], "validation": [201301, 201312],
                 "test": [201701, 201712]}
 
@@ -95,6 +96,7 @@ def _execute(config: dict, out_dir: Path, synthetic: bool) -> dict:
         predictions[name] = (model.train_pd, model.predict(test))
     compared = compare(predictions, test["defaulted"], test["original_upb"])
     result = {
+        "schema": RESULT_SCHEMA,
         "synthetic": synthetic,
         "settings": {"cohorts": config["cohorts"], "cutoff": config["cutoff"],
                      "tree": choice["chosen"], "lgd_assumed": compared["logistic"]["el"]["lgd"]},

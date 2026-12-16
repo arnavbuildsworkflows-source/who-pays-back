@@ -29,7 +29,9 @@ def findings(result: dict) -> list[Finding]:
                                              else "") for t in flagged)
         out.append(Finding(
             f"{name} scorecard exceptions", numbers, verdict,
-            "Empty buckets come from tied scores; other causes are not established.",
+            "Buckets reported unavailable are empty because of tied scores; causes of the "
+            "other exceptions are not established." if "unavailable" in verdicts
+            else "Cause not established.",
             "Do not retune on this test set; review on the next out-of-time cohort.",
         ))
     return out
@@ -52,7 +54,8 @@ def _sections(result: dict) -> dict[str, str]:
         "Cohorts (first payment month)": f"Development {cohorts['train'][0]}-"
         f"{cohorts['validation'][1]} (train and validation), test {cohorts['test'][0]}-"
         f"{cohorts['test'][1]}, {counts['cohorts']['test']['n']:,} loans, "
-        f"{counts['cohorts']['test']['defaults']:,} defaults. Excluded: {counts['excluded']}.",
+        f"{counts['cohorts']['test']['defaults']:,} defaults, {counts['cohorts']['test']['covid_window']:,} overlapping COVID forbearance. "
+        f"Excluded: {counts['excluded']}.",
         "Results": result["headline"] + " " + metrics,
         "Logistic buckets (mean PD / observed)": calibration,
         "Method and thresholds": "Pass: AUC >= 0.70, all ten buckets pass an exact binomial test "
