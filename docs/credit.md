@@ -22,6 +22,14 @@ same loan identifier dated after the loan's horizon but not after the cutoff is 
 identity conflict and still removes the loan. The cutoff is coverage, not publication: a label becomes usable only
 at its availability month below.
 
+## Malformed input
+A row with the wrong number of fields stops the run wherever it is dated, naming the
+file and line. A lost or extra delimiter shifts the fields, so neither its loan nor its
+month can be trusted: it cannot be shown to be later than the cutoff, and skipping it
+could remove a historical default. Fix the source (usually by downloading it again).
+An unreadable date also stops the run. Cutoff invariance therefore holds for well-formed
+later rows, not for damaged ones.
+
 ## Eligibility, applied in this order
 | Case | Treatment |
 |---|---|
@@ -45,6 +53,14 @@ months before its earliest first-payment month (assumed origination lag).
 ## COVID forbearance
 Loans whose horizon overlaps March 2020 to September 2021 are flagged `covid_window`:
 forbearance shows as delinquency and is not the same event as ordinary default.
+
+## Public demo and private results
+The demo, its 2,000-loan sample and the README chart come only from
+`synthetic.py`, whose hand-set constants were written without any real record and must
+not be tuned to one. The demo reads no file outside its own output folder. It shows that
+the method runs; it is not a validation finding. Real findings exist only in
+`outputs/real/`, hold no loan sample, and are refused in public folders. A result not
+marked `synthetic: true` is treated as private.
 
 ## Features
 Only fields fixed at origination (see `features.py`). Missing-value codes become

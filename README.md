@@ -34,7 +34,7 @@ Outputs go to `outputs/demo/`: `result.json`, `memo.pdf` (the validation memo),
 The intended source is the Freddie Mac Single-Family Loan-Level Dataset. Its terms
 restrict redistribution ([quoted clauses](docs/data_terms.md)): real rows are never
 published and publication of real aggregates is undecided. To run on your own copy,
-write `data/raw/config.json` (see [configuration](docs/configuration.md)).
+follow [acquisition](docs/acquisition.md).
 
 ## Limitations
 LGD is an assumed 35% and exposure is the original balance. The binomial test treats
