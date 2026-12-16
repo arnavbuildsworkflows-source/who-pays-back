@@ -4,8 +4,14 @@ import shutil
 import pytest
 
 from who_pays_back.load import load
-from who_pays_back.run import (DEMO_COHORTS, ORIG_HEADER, PERF_HEADER, _execute, _prepare,
-                               write_synthetic)
+from who_pays_back.run import (
+    DEMO_COHORTS,
+    ORIG_HEADER,
+    PERF_HEADER,
+    _execute,
+    _prepare,
+    write_synthetic,
+)
 
 CUTOFF = 202509
 
@@ -24,8 +30,7 @@ def test_late_rows_leave_membership_labels_fit_and_predictions_unchanged(tmp_pat
     loan = before["train"].index[0]
     late = shutil.copy(perf, tmp_path / "late.txt")
     with open(late, "a") as handle:
-        for period in (202601, 202001):  # after the cutoff; beyond the 24-month horizon
-            handle.write(f"{loan}|{period}|0|\n{loan}|{period}|9|\n")
+        handle.writelines(f"{loan}|{period}|0|\n{loan}|{period}|9|\n" for period in (202601, 202001))
     after, counts = _prepare(config(orig, late))
     for name in before:
         assert after[name].equals(before[name]), name
