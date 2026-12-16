@@ -1,0 +1,239 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "meta",
+  "loans",
+  "buckets",
+  "metrics",
+  "el",
+  "headline"
+ ],
+ "properties": {
+  "meta": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "schema",
+    "repo",
+    "version",
+    "commit",
+    "generated",
+    "source",
+    "note"
+   ],
+   "properties": {
+    "schema": {
+     "const": "scene2_credit/1.0"
+    },
+    "repo": {
+     "type": "string",
+     "minLength": 1
+    },
+    "version": {
+     "type": "string",
+     "minLength": 1
+    },
+    "commit": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "generated": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "source": {
+     "type": "string",
+     "minLength": 1
+    },
+    "note": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "loans": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "pd",
+     "bucket",
+     "defaulted",
+     "vintage"
+    ],
+    "properties": {
+     "pd": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "bucket": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+     },
+     "defaulted": {
+      "type": "integer",
+      "enum": [
+       0,
+       1
+      ]
+     },
+     "vintage": {
+      "type": "integer",
+      "minimum": 1999,
+      "maximum": 2100
+     }
+    }
+   },
+   "minItems": 1,
+   "maxItems": 2000
+  },
+  "buckets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "b",
+     "n",
+     "pd_mean",
+     "default_rate",
+     "ci",
+     "binom_p",
+     "verdict"
+    ],
+    "properties": {
+     "b": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "pd_mean": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "default_rate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "ci": {
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "binom_p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "verdict": {
+      "enum": [
+       "pass",
+       "fail"
+      ]
+     }
+    }
+   },
+   "minItems": 10,
+   "maxItems": 10
+  },
+  "metrics": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "auc",
+    "ks",
+    "psi",
+    "challenger_auc",
+    "train_period",
+    "test_period"
+   ],
+   "properties": {
+    "auc": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "ks": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "psi": {
+     "type": "number",
+     "minimum": 0
+    },
+    "challenger_auc": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "train_period": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{4}$"
+    },
+    "test_period": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{4}$"
+    }
+   }
+  },
+  "el": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "total",
+    "by_bucket"
+   ],
+   "properties": {
+    "total": {
+     "type": "number",
+     "minimum": 0
+    },
+    "by_bucket": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "b",
+       "el"
+      ],
+      "properties": {
+       "b": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+       },
+       "el": {
+        "type": "number",
+        "minimum": 0
+       }
+      }
+     },
+     "minItems": 10,
+     "maxItems": 10
+    }
+   }
+  },
+  "headline": {
+   "type": "string",
+   "minLength": 1
+  }
+ }
+}

@@ -811,6 +811,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "diversification-fails" },
+    { name = "jsonschema" },
     { name = "numpy" },
     { name = "pandas" },
     { name = "scikit-learn" },
@@ -825,6 +826,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "diversification-fails", editable = "../diversification-fails" },
+    { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "pandas", specifier = ">=3.1.2" },
     { name = "scikit-learn", specifier = ">=1.10.0" },
