@@ -106,7 +106,8 @@ def _execute(config: dict, out_dir: Path, synthetic: bool) -> dict:
         "source": "SYNTHETIC generator" if synthetic
         else config.get("source", "real data; source not stated in the run configuration"),
         "settings": {"cohorts": config["cohorts"], "cutoff": config["cutoff"],
-                     "tree": choice["chosen"], "lgd_assumed": compared["logistic"]["el"]["lgd"]},
+                     "tree": choice["chosen"], "lgd_assumed": compared["logistic"]["el"]["lgd"],
+                     "logistic_dropped_columns": models["logistic"].dropped},
         "inputs": {k: _sha256(config[f"{k}_path"]) for k in ("orig", "perf")}
         | {"config": _config_sha256(config)},
         "versions": {"python": platform.python_version()}

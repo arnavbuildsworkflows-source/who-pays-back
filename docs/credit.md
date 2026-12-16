@@ -46,3 +46,5 @@ forbearance shows as delinquency and is not the same event as ordinary default.
 ## Features
 Only fields fixed at origination (see `features.py`). Missing-value codes become
 missing; numeric gaps are filled with the training median plus a missing indicator.
+The logistic fit drops any column that is a linear combination of earlier ones (on the
+synthetic data `cltv` equals `ltv`) and lists it in `settings.logistic_dropped_columns`.

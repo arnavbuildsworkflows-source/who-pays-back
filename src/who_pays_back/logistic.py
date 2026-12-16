@@ -15,6 +15,13 @@ class FitError(RuntimeError):
     pass
 
 
+def _dependent(design: pd.DataFrame) -> list[str]:
+    """Columns that are linear combinations of the columns before them."""
+    r = np.linalg.qr(design.to_numpy(), mode="r")
+    small = np.abs(np.diag(r)) <= 1e-8 * np.sqrt(len(design))
+    return list(design.columns[: len(small)][small]) + list(design.columns[len(small):])
+
+
 class LogisticPD(RiskModel):
     name = "logistic"
 
@@ -22,7 +29,7 @@ class LogisticPD(RiskModel):
         self.prep = Preprocessor(numeric, categorical)
 
     def _design(self, X: pd.DataFrame) -> pd.DataFrame:
-        design = self.prep.transform(X)
+        design = self.prep.transform(X).drop(columns=self.dropped)
         design.insert(0, "const", 1.0)
         return design
 
@@ -30,6 +37,8 @@ class LogisticPD(RiskModel):
         if train["defaulted"].nunique() != 2:
             raise FitError("training data needs both outcomes")
         self.prep.fit(train)
+        self.dropped = []
+        self.dropped = _dependent(self._design(train))
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
             try:
