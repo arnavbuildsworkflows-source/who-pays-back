@@ -6,7 +6,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from who_pays_back.app_data import load_result
+from who_pays_back.app_data import is_synthetic, load_result
 from who_pays_back.labels import DEFAULT_DEFINITION
 from who_pays_back.loss import basis
 
@@ -19,8 +19,10 @@ except (FileNotFoundError, ValueError) as error:
     st.error(str(error))
     st.stop()
 
-if result["synthetic"]:
+if is_synthetic(result):
     st.warning("SYNTHETIC data: not evidence about real mortgages.")
+else:
+    st.error("PRIVATE: not marked synthetic. Local use only; do not publish or share.")
 cohorts = result["settings"]["cohorts"]
 st.caption(f"Test cohort {cohorts['test'][0]} to {cohorts['test'][1]}. {DEFAULT_DEFINITION} "
            f"{basis(result['settings']['lgd_assumed'])}")

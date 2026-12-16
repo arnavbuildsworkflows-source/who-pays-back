@@ -1,12 +1,16 @@
 """python pipelines/readme_chart.py  (draws docs/calibration.svg from the demo run)"""
+import sys
 from pathlib import Path
 
-from who_pays_back.app_data import load_result
+from who_pays_back.app_data import is_synthetic, load_result
 
 ROOT = Path(__file__).resolve().parents[1]
 
 if __name__ == "__main__":
-    model = load_result(ROOT / "outputs" / "demo" / "result.json")["models"]["logistic"]
+    result = load_result(ROOT / "outputs" / "demo" / "result.json")
+    if not is_synthetic(result):
+        sys.exit("the README chart is drawn from synthetic results only")
+    model = result["models"]["logistic"]
     rows = [r for r in model["buckets"] if r["n"]]
     top = max(r["ci"][1] for r in rows)
     x = lambda v: 60 + 420 * v / top

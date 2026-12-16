@@ -7,6 +7,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 import pandas as pd
+from riskcore.web import require_private
 
 from who_pays_back.buckets import assign
 from who_pays_back.evaluate import compare
@@ -38,6 +39,7 @@ def run_demo(out_dir, per_year: int = 4000) -> dict:
 
 def run(config_path, out_dir) -> dict:
     """Real run from a founder-written config; stops if an input is missing."""
+    require_private(Path(out_dir) / "result.json")
     config = json.loads(Path(config_path).read_text())
     for key in ("orig_path", "perf_path"):
         if not Path(config[key]).is_file():

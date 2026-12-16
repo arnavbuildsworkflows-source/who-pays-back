@@ -2,6 +2,9 @@
 from pathlib import Path
 
 from riskcore.report import Finding, Scorecard, TestResult, render_memo
+from riskcore.web import require_private
+
+from who_pays_back.app_data import is_synthetic
 
 from who_pays_back.labels import AVAILABILITY_LAG, DEFAULT_DEFINITION
 
@@ -81,7 +84,7 @@ def _set_aside(counts: dict) -> list[list[str]]:
 
 
 def _sections(result: dict) -> dict:
-    label = "SYNTHETIC data; not evidence about real mortgages." if result["synthetic"] else \
+    label = "SYNTHETIC data; not evidence about real mortgages." if is_synthetic(result) else \
         f"Data: {result['source']}. Local use only; publication is not cleared."
     models = [["Model", "AUC", "KS", "PSI", "Expected loss (USD)"]] + [
         [name, _show(m["auc"]), _show(m["ks"]), _show(m["psi"], ".4f"),
@@ -122,10 +125,12 @@ def _page_two(result: dict) -> dict:
 
 
 def write_memo(result: dict, path) -> Path:
+    if not is_synthetic(result):
+        require_private(path)
     cards = [
         Scorecard(name, [TestResult(**t) for t in model["tests"]], model["rating"])
         for name, model in result["models"].items()
     ]
-    title = "Validation memo: who-pays-back" + (" (SYNTHETIC)" if result["synthetic"] else "")
+    title = "Validation memo: who-pays-back" + (" (SYNTHETIC)" if is_synthetic(result) else "")
     return render_memo(title, cards, findings(result), _sections(result), path, compact=True,
                        page_two=_page_two(result))

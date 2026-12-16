@@ -4,6 +4,7 @@ from pathlib import Path
 
 from riskcore.web import Meta, write_results
 
+from who_pays_back.app_data import is_synthetic
 from who_pays_back.loss import basis
 
 SCHEMA = Path(__file__).resolve().parents[2] / "web" / "scene2_credit.schema.json"
@@ -15,7 +16,7 @@ class PublicationBlocked(ValueError):
 
 
 def export_scene(result: dict, out_path, commit: str) -> Path:
-    if not result["synthetic"]:
+    if not is_synthetic(result):
         raise PermissionError("real-data publication is not permitted (docs/data_terms.md)")
     Path(out_path).unlink(missing_ok=True)  # a refusal must not leave an older scene
     champion, cohorts = result["models"]["logistic"], result["settings"]["cohorts"]
