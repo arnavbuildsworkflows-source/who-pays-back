@@ -36,8 +36,26 @@ Distribution (p.2):
 Linkage (p.1): linking the dataset to other information to identify individuals is
 "expressly prohibited".
 
-The same document also applies the general Freddie Mac Web Site Terms and Conditions,
-which have not been reviewed here.
+## General website terms and dataset page
+
+The dataset terms also apply the general Freddie Mac Web Site Terms and Conditions.
+The following was relayed on 2026-12-15 from a fetch of <https://www.freddiemac.com/terms>
+(shown as updated 2026-09-11) and not independently re-read here:
+
+> You may not redistribute Data, publish Data, or commercially exploit Data or derived
+> products/services ... without a separate written agreement or license
+
+The elision is in the relayed text. The same terms are reported to prohibit automated
+access, so no further automated requests are made to Freddie Mac sites. The dataset
+page is reported to say the data is "free for non-commercial, academic/research and for
+limited use, subject to the applicable terms", with registration required.
+
+## Fee-based licence agreement (PDF, not entered into)
+
+"Freddie Mac Single Family Loan Level Data License and Subscription Agreement,
+Fee-Based Distribution and Commercial Use". Section 4.1 is headed "No External
+Redistribution of the Data or Creation of Derived Products for External" use. Only the
+passages about redistribution were read.
 
 ## Access
 
@@ -51,15 +69,22 @@ per full vintage year, in pipe-delimited files without header rows.
 1. No real loan rows are published. A row with `defaulted` and `vintage` includes, or
    lets a reader derive, part of the dataset. The 2,000-loan public sample stays
    synthetic unless Freddie Mac permits otherwise in writing.
-2. The p.1 research exception and the p.2 prohibition are in tension for aggregate
-   results (bucket table, AUC, expected loss). Publishing real aggregates is blocked
-   until the founder decides that this portfolio is noncommercial research under p.1,
-   or obtains Freddie Mac's written answer. A job-seeking portfolio is not obviously
-   "academic or research".
+2. The research exception (dataset terms p.1) is in tension with the p.2 prohibition
+   and with the general website terms for aggregate results (bucket table, AUC,
+   expected loss). Publishing any real result, rows or aggregates, is not permitted
+   until the founder confirms it, preferably with Freddie Mac's written answer. A
+   job-seeking portfolio is not obviously "academic or research".
 3. Raw files and row-level outputs stay on the founder's machine. They are not
    committed, uploaded to CI, attached to releases, bundled with an app, or pasted
-   into external services.
+   into external services. No script downloads the data.
 4. The licence agreement for fee-based distribution is a separate commercial product
    and was not entered into.
+
+## Founder actions (unread or unconfirmed)
+
+- Read the general website terms in a browser and confirm the quotation above.
+- Read the full licence agreement if a licence is considered; read the user guide's
+  remaining sections and obtain the file layout when registering.
+- Decide, or ask Freddie Mac, whether any real result may be published.
 
 Lending Club terms have not been assessed.
