@@ -16,10 +16,11 @@ def _commit() -> str:
 
 def build(root: Path, config: str | None = None, per_year: int = 4000) -> Path:
     out = Path(root) / "outputs" / ("real" if config else "demo")
+    # Clear earlier artifacts first, so a run that stops part-way leaves none behind.
+    for name in ("result.json", "scene2_credit.json", "memo.pdf", "tune.json"):
+        (out / name).unlink(missing_ok=True)
     result = run(config, out) if config else run_demo(out, per_year)
     write_memo(result, out / "memo.pdf")
-    scene = out / "scene2_credit.json"
-    scene.unlink(missing_ok=True)  # never leave a scene file from an earlier run
     if result["synthetic"]:
-        export_scene(result, scene, _commit())
+        export_scene(result, out / "scene2_credit.json", _commit())
     return out
