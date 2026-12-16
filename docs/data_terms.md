@@ -54,8 +54,14 @@ limited use, subject to the applicable terms", with registration required.
 
 "Freddie Mac Single Family Loan Level Data License and Subscription Agreement,
 Fee-Based Distribution and Commercial Use". Section 4.1 is headed "No External
-Redistribution of the Data or Creation of Derived Products for External" use. Only the
-passages about redistribution were read.
+Redistribution of the Data or Creation of Derived Products for External Commercial
+Purposes by End Users". Its cover page says:
+
+> use of the Contents for non-commercial purposes only, are also licensed by Enterprise
+> on a royalty free basis under separate terms and conditions available on the
+> Enterprise Website.
+
+Only the passages about redistribution and non-commercial use were read.
 
 ## Access
 

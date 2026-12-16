@@ -11,6 +11,8 @@ L18, L19 (founder).
 Check: `uv run pytest -q` gives 78 passed, also in a fresh local clone; two demo runs
 give identical models, counts and sample. See `git log` for commits.
 
+Commit rule: no automated attribution lines. No automated requests to Freddie Mac sites.
+
 Not verified: real file layouts and column names, general Freddie Mac web site terms,
 app appearance in a browser, memo appearance (text and page count checked only).
 
