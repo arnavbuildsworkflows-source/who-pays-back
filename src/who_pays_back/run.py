@@ -94,6 +94,11 @@ def _execute(config: dict, out_dir: Path, synthetic: bool) -> dict:
     for name, model in models.items():
         model.fit(development)
         predictions[name] = (model.train_pd, model.predict(test))
+    # Both models share one preprocessing, fitted on development.
+    counts["preprocessing"] = {
+        cohort: models["logistic"].prep.issues(part)
+        for cohort, part in (("development", development), ("test", test))
+    }
     compared = compare(predictions, test["defaulted"], test["original_upb"])
     result = {
         "schema": RESULT_SCHEMA,

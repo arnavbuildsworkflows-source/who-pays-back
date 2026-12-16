@@ -55,7 +55,8 @@ def _sections(result: dict) -> dict[str, str]:
         f"{cohorts['validation'][1]} (train and validation), test {cohorts['test'][0]}-"
         f"{cohorts['test'][1]}, {counts['cohorts']['test']['n']:,} loans, "
         f"{counts['cohorts']['test']['defaults']:,} defaults, {counts['cohorts']['test']['covid_window']:,} overlapping COVID forbearance. "
-        f"Excluded: {counts['excluded']}.",
+        f"Excluded: {counts['excluded']}. Test-cohort cells filled or coded without a "
+        f"training precedent: {counts['preprocessing']['test']}.",
         "Results": result["headline"] + " " + metrics,
         "Logistic buckets (mean PD / observed)": calibration,
         "Method and thresholds": "Pass: AUC >= 0.70, all ten buckets pass an exact binomial test "

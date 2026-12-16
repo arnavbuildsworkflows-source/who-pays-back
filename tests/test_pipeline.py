@@ -35,3 +35,9 @@ def test_missing_real_inputs_stop_without_fallback(tmp_path):
     with pytest.raises(FileNotFoundError):
         run(config, tmp_path / "out")
     assert not (tmp_path / "out").exists()
+
+
+def test_preprocessing_issues_are_reported_per_cohort(results):
+    report = results[0]["counts"]["preprocessing"]
+    assert set(report) == {"development", "test"}
+    assert report["development"] == {"imputed_without_indicator": {}, "unseen_as_reference": {}}

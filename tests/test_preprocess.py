@@ -30,3 +30,13 @@ def test_unknown_category_maps_to_reference():
     prep = Preprocessor([], ["c"]).fit(train())
     out = prep.transform(pd.DataFrame({"c": ["new", "a"]}))
     assert (out.iloc[0] == out.iloc[1]).all()
+
+
+def test_unflagged_imputation_and_unseen_categories_are_counted():
+    prep = Preprocessor(["x", "const"], ["c"]).fit(train())
+    later = pd.DataFrame({"x": [np.nan, 1.0, 1.0], "const": [np.nan, np.nan, 5.0],
+                          "c": ["zzz", np.nan, "a"]})
+    # x had training gaps (flagged), const did not; "zzz" and missing were never seen
+    assert prep.issues(later) == {"imputed_without_indicator": {"const": 2},
+                                  "unseen_as_reference": {"c": 2}}
+    assert prep.issues(train()) == {"imputed_without_indicator": {}, "unseen_as_reference": {}}
