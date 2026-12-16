@@ -3,6 +3,8 @@ import csv
 
 import pandas as pd
 
+from who_pays_back.labels import HORIZON
+
 
 def _read(path, header: list[str], mapping: dict[str, str]) -> pd.DataFrame:
     with open(path, newline="") as handle:
@@ -19,8 +21,16 @@ def _months(column: pd.Series) -> pd.Series:
     return column.astype(int)
 
 
-def load(orig_path, perf_path, orig_header, perf_header, orig_map, perf_map):
-    """Return (origination, performance, counts). Loans with duplicate keys are dropped."""
+def _serial(month: pd.Series) -> pd.Series:
+    return month // 100 * 12 + month % 100
+
+
+def load(orig_path, perf_path, orig_header, perf_header, orig_map, perf_map, cutoff=None):
+    """Return (origination, performance, counts). Loans with duplicate keys are dropped.
+
+    Only rows in months 1 to 24 of their loan, and not after `cutoff` (the last
+    covered performance month), are read, so later rows cannot change history.
+    """
     orig = _read(orig_path, orig_header, orig_map)
     perf = _read(perf_path, perf_header, perf_map)
     if (orig["loan_id"] == "").any() or (perf["loan_id"] == "").any():
@@ -28,13 +38,22 @@ def load(orig_path, perf_path, orig_header, perf_header, orig_map, perf_map):
     orig["first_payment"] = _months(orig["first_payment"])
     perf["period"] = _months(perf["period"])
     bad_orig = set(orig.loc[orig["loan_id"].duplicated(), "loan_id"])
-    bad_month = set(perf.loc[perf.duplicated(["loan_id", "period"]), "loan_id"])
+    first = orig[~orig["loan_id"].isin(bad_orig)].set_index("loan_id")["first_payment"]
+    start = perf["loan_id"].map(first)
+    offset = _serial(perf["period"]) - _serial(start)
+    late = start.notna() & (perf["period"] > cutoff if cutoff else False)
+    outside = ~late & ((offset < 0) | (offset >= HORIZON))
+    eligible = perf[~late & ~outside]
+    bad_month = set(eligible.loc[eligible.duplicated(["loan_id", "period"]), "loan_id"])
     orphan = ~perf["loan_id"].isin(orig["loan_id"])
     counts = {
         "duplicate_month_loans": len(bad_month),
         "duplicate_origination_loans": len(bad_orig),
         "orphan_rows": int(orphan.sum()),
     }
+    if cutoff:
+        counts |= {"rows_after_cutoff": int(late.sum()),
+                   "rows_outside_horizon": int(outside.sum())}
     orig = orig[~orig["loan_id"].isin(bad_orig | bad_month)].reset_index(drop=True)
-    perf = perf[perf["loan_id"].isin(orig["loan_id"])].reset_index(drop=True)
+    perf = eligible[eligible["loan_id"].isin(orig["loan_id"])].reset_index(drop=True)
     return orig, perf, counts

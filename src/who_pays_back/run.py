@@ -48,7 +48,7 @@ def run(config_path, out_dir) -> dict:
 def _prepare(config: dict):
     orig, perf, load_counts = load(
         config["orig_path"], config["perf_path"], config["orig_header"],
-        config["perf_header"], config["orig_map"], config["perf_map"],
+        config["perf_header"], config["orig_map"], config["perf_map"], config["cutoff"],
     )
     labels, excluded = label(orig, perf, config["cutoff"])
     table = features(orig).loc[labels["loan_id"]]

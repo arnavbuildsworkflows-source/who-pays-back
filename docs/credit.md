@@ -11,6 +11,14 @@ Default: within the horizon, delinquency status 3 or more (90+ days past due) or
 or zero-balance code 02, 03 or 09 (third-party sale, short sale or charge-off, REO
 disposition).
 
+## Rows read
+The performance cutoff is the last month the file covers. Before any duplicate check,
+performance rows after the cutoff or outside months 1 to 24 of their loan are set aside
+and counted (`rows_after_cutoff`, `rows_outside_horizon`), so later data cannot change
+which loans a historical cohort holds. A duplicate month inside the interval still
+removes the loan. The cutoff is coverage, not publication: a label becomes usable only
+at its availability month below.
+
 ## Eligibility, applied in this order
 | Case | Treatment |
 |---|---|
