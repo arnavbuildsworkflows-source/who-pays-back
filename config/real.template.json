@@ -1,0 +1,45 @@
+{
+ "orig_path": [
+  "data/raw/REPLACE_origination_file.txt"
+ ],
+ "perf_path": [
+  "data/raw/REPLACE_performance_file.txt"
+ ],
+ "orig_header": [
+  "REPLACE_every_origination_column_in_file_order"
+ ],
+ "perf_header": [
+  "REPLACE_every_performance_column_in_file_order"
+ ],
+ "orig_map": {
+  "loan_id": "REPLACE_loan_id",
+  "first_payment": "REPLACE_first_payment",
+  "credit_score": "REPLACE_credit_score",
+  "dti": "REPLACE_dti",
+  "ltv": "REPLACE_ltv",
+  "cltv": "REPLACE_cltv",
+  "mi_pct": "REPLACE_mi_pct",
+  "interest_rate": "REPLACE_interest_rate",
+  "original_upb": "REPLACE_original_upb",
+  "units": "REPLACE_units",
+  "borrowers": "REPLACE_borrowers",
+  "first_time_buyer": "REPLACE_first_time_buyer",
+  "occupancy": "REPLACE_occupancy",
+  "purpose": "REPLACE_purpose",
+  "channel": "REPLACE_channel",
+  "property_type": "REPLACE_property_type"
+ },
+ "perf_map": {
+  "loan_id": "REPLACE_loan_id",
+  "period": "REPLACE_period",
+  "delinquency": "REPLACE_delinquency",
+  "zero_balance_code": "REPLACE_zero_balance_code"
+ },
+ "source": "REPLACE_dataset_release_and_file_names",
+ "cutoff": null,
+ "cohorts": {
+  "train": null,
+  "validation": null,
+  "test": null
+ }
+}
