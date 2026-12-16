@@ -18,3 +18,7 @@ def losses(pd_scores: pd.Series, ead: pd.Series, buckets, lgd: float = ASSUMED_L
     by_bucket = np.bincount(np.asarray(buckets) - 1, weights=each, minlength=N_BUCKETS)
     return {"total": float(each.sum()), "by_bucket": by_bucket.tolist(),
             "lgd": lgd, "currency": "USD"}
+
+
+def basis(lgd: float) -> str:
+    return f"Expected loss is 24-month PD x assumed LGD {lgd:.0%} x original balance (USD)."

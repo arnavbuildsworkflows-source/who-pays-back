@@ -4,6 +4,8 @@ from pathlib import Path
 
 from riskcore.web import Meta, write_results
 
+from who_pays_back.loss import basis
+
 SCHEMA = Path(__file__).resolve().parents[2] / "web" / "scene2_credit.schema.json"
 BUCKET_KEYS = ("b", "n", "pd_mean", "default_rate", "ci", "binom_p", "verdict")
 
@@ -28,5 +30,6 @@ def export_scene(result: dict, out_path, commit: str) -> Path:
     }
     meta = Meta("scene2_credit/1.0", "who-pays-back", "demo", commit, date.today().isoformat(),
                 "SYNTHETIC generator in who_pays_back.synthetic",
-                "SYNTHETIC sample data; not evidence about real mortgages")
+                "SYNTHETIC sample data; not evidence about real mortgages. "
+                + basis(result["settings"]["lgd_assumed"]))
     return write_results(meta, payload, SCHEMA, out_path)

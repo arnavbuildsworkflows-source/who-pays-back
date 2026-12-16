@@ -13,6 +13,8 @@ def test_app_shows_buckets_and_both_models(tmp_path, monkeypatch):
     app = AppTest.from_file(APP, default_timeout=60).run()
     assert not app.exception
     assert "SYNTHETIC" in app.warning[0].value
+    caption = app.caption[0].value
+    assert "24-month" in caption and "LGD 35%" in caption and "original balance" in caption
     assert len(app.dataframe[0].value) == 10
     assert app.dataframe[1].value.index.tolist() == ["logistic", "tree"]
 

@@ -35,3 +35,10 @@ def test_real_results_and_empty_buckets_are_not_exported(demo, tmp_path):
     with pytest.raises(ValueError):
         export_scene(empty, tmp_path / "x.json", commit="abc1234")
     assert not (tmp_path / "x.json").exists()
+
+
+def test_note_states_the_expected_loss_basis(demo, tmp_path):
+    path = export_scene(demo[1], tmp_path / "s.json", commit="abc1234")
+    note = json.loads(path.read_text())["meta"]["note"]
+    for phrase in ("24-month", "LGD 35%", "original balance"):
+        assert phrase in note
