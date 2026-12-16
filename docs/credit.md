@@ -1,0 +1,39 @@
+# Default definition and eligibility
+
+Fixed before any scoring. Data so far are SYNTHETIC; calendar cutoffs for real data
+are fixed after inspecting coverage and before fitting.
+
+## Outcome
+Month 1 is the month of the first scheduled payment. The horizon is months 1 to 24,
+counted from calendar periods (the provider's loan age resets on modification).
+
+Default: within the horizon, delinquency status 3 or more (90+ days past due) or `RA`,
+or zero-balance code 02, 03 or 09 (third-party sale, short sale or charge-off, REO
+disposition).
+
+## Eligibility, applied in this order
+| Case | Treatment |
+|---|---|
+| Month 24 is after the performance cutoff | excluded `immature`, even if already defaulted, so defaults are not over-represented |
+| Default observed in the horizon | default (also if other months are missing) |
+| A month missing or status `XX` before the loan leaves or reaches month 24 | excluded `missing_performance` |
+| Prepaid or matured (01) first | non-default |
+| Removed for another reason (15, 16, 96) first | excluded `removed` |
+| All 24 months observed, never 90+ | non-default |
+
+So an early payoff is a non-default, a default in month 24 counts, a default in
+month 25 does not, and an immature loan is excluded. No unknown outcome is ever
+labelled non-default. Excluding `missing_performance` and `removed` loans assumes they
+are not informative about default; their counts are reported.
+
+## Label availability
+A label is known 6 months after month 24 (assumed publication lag). A model used from
+date t is fitted only on labels known by t.
+
+## COVID forbearance
+Loans whose horizon overlaps March 2020 to September 2021 are flagged `covid_window`:
+forbearance shows as delinquency and is not the same event as ordinary default.
+
+## Features
+Only fields fixed at origination (see `features.py`). Missing-value codes become
+missing; numeric gaps are filled with the training median plus a missing indicator.
