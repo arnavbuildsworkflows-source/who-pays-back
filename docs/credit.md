@@ -28,7 +28,8 @@ are not informative about default; their counts are reported.
 
 ## Label availability
 A label is known 6 months after month 24 (assumed publication lag). A model used from
-date t is fitted only on labels known by t.
+date t is fitted only on labels known by t. A cohort's decision date is taken as two
+months before its earliest first-payment month (assumed origination lag).
 
 ## COVID forbearance
 Loans whose horizon overlaps March 2020 to September 2021 are flagged `covid_window`:

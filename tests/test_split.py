@@ -29,3 +29,12 @@ def test_overlapping_or_unordered_ranges_raise():
 def test_empty_cohort_raises():
     with pytest.raises(ValueError):
         split(loans(), (201001, 201112), (201401, 201412), (201801, 201812))
+
+
+def test_labels_must_be_known_at_origination_two_months_before_first_payment():
+    frame = loans()
+    frame.loc[len(frame)] = ["edge_in", 201001, 201311]
+    frame.loc[len(frame)] = ["edge_out", 201001, 201312]
+    parts, _ = split(frame, (201001, 201112), (201401, 201412), (201701, 201712))
+    kept = parts["train"]["loan_id"].tolist()
+    assert "edge_in" in kept and "edge_out" not in kept
