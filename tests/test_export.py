@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from who_pays_back.export import export_scene
+from who_pays_back.export import PublicationBlocked, export_scene
 from who_pays_back.run import run_demo
 
 
@@ -42,3 +42,12 @@ def test_note_states_the_expected_loss_basis(demo, tmp_path):
     note = json.loads(path.read_text())["meta"]["note"]
     for phrase in ("24-month", "LGD 35%", "original balance"):
         assert phrase in note
+
+
+def test_refused_export_removes_an_earlier_scene_at_that_path(demo, tmp_path):
+    path = export_scene(demo[1], tmp_path / "s.json", commit="abc1234")
+    result = json.loads(json.dumps(demo[1]))
+    result["models"]["tree"]["auc"] = None
+    with pytest.raises(PublicationBlocked, match="one outcome"):
+        export_scene(result, path, commit="abc1234")
+    assert not path.exists()

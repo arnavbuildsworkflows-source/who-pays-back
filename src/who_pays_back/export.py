@@ -17,6 +17,7 @@ class PublicationBlocked(ValueError):
 def export_scene(result: dict, out_path, commit: str) -> Path:
     if not result["synthetic"]:
         raise PermissionError("real-data publication is not permitted (docs/data_terms.md)")
+    Path(out_path).unlink(missing_ok=True)  # a refusal must not leave an older scene
     champion, cohorts = result["models"]["logistic"], result["settings"]["cohorts"]
     if any(m["auc"] is None or m["ks"] is None for m in result["models"].values()):
         raise PublicationBlocked("test cohort has one outcome, AUC and KS unavailable; "
