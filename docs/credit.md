@@ -16,7 +16,9 @@ The performance cutoff is the last month the file covers. Before any duplicate c
 performance rows after the cutoff or outside months 1 to 24 of their loan are set aside
 and counted (`rows_after_cutoff`, `rows_outside_horizon`), so later data cannot change
 which loans a historical cohort holds. A duplicate month inside the interval still
-removes the loan. The cutoff is coverage, not publication: a label becomes usable only
+removes the loan. Origination rows are bounded by the cutoff only: a second row for the
+same loan identifier dated after the loan's horizon but not after the cutoff is an
+identity conflict and still removes the loan. The cutoff is coverage, not publication: a label becomes usable only
 at its availability month below.
 
 ## Eligibility, applied in this order
