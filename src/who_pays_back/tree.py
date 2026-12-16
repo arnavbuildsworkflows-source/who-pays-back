@@ -7,7 +7,9 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 from riskcore.models import RiskModel
+from riskcore.report import Scorecard
 
+from who_pays_back.evaluate import validate_model
 from who_pays_back.preprocess import Preprocessor
 
 MIN_GAIN = 1e-12
@@ -67,6 +69,7 @@ class TreePD(RiskModel):
         design = self.prep.fit(train).transform(train)
         y = train["defaulted"].to_numpy(dtype=float)
         self.root = self._grow(design.to_numpy(), y, list(design.columns), self.max_depth)
+        self.train_pd = self.predict(train)
         return self
 
     def _grow(self, X, y, names: list[str], depth: int) -> Node:
@@ -104,5 +107,5 @@ class TreePD(RiskModel):
 
         return walk(self.root)
 
-    def validate(self, test: pd.DataFrame):
-        raise NotImplementedError
+    def validate(self, test: pd.DataFrame) -> Scorecard:
+        return validate_model(self, test)

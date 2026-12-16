@@ -5,7 +5,9 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 from riskcore.models import RiskModel
+from riskcore.report import Scorecard
 
+from who_pays_back.evaluate import validate_model
 from who_pays_back.preprocess import Preprocessor
 
 
@@ -40,11 +42,12 @@ class LogisticPD(RiskModel):
         if separated or not result.mle_retvals["converged"]:
             raise FitError("logistic fit did not converge or the classes are separated")
         self.params = result.params
+        self.train_pd = self.predict(train)
         return self
 
     def predict(self, X: pd.DataFrame) -> pd.Series:
         linear = self._design(X) @ self.params
         return pd.Series(1.0 / (1.0 + np.exp(-linear)), index=X.index, name="pd")
 
-    def validate(self, test: pd.DataFrame):
-        raise NotImplementedError
+    def validate(self, test: pd.DataFrame) -> Scorecard:
+        return validate_model(self, test)
