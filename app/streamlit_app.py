@@ -10,22 +10,31 @@ from who_pays_back.app_data import is_synthetic, load_result
 from who_pays_back.labels import DEFAULT_DEFINITION
 from who_pays_back.loss import basis
 
-DEFAULT = Path(__file__).resolve().parents[1] / "outputs" / "demo" / "result.json"
+OUTPUTS = Path(__file__).resolve().parents[1] / "outputs"
+DEFAULT = OUTPUTS / "demo" / "result.json"
+RUNS = {"SBA loans, crisis test (2006-07)": OUTPUTS / "sba" / "crisis" / "result.json",
+        "SBA loans, calm test (2016)": OUTPUTS / "sba" / "calm" / "result.json", "Synthetic demo": DEFAULT}
 
 st.title("Who pays back?")
+chosen = os.environ.get("WHO_PAYS_BACK_RESULT")
+if chosen is None:
+    available = {k: p for k, p in RUNS.items() if p.is_file()} or {"Synthetic demo": DEFAULT}
+    chosen = available[st.sidebar.selectbox("Run", list(available))]
 try:
-    result = load_result(os.environ.get("WHO_PAYS_BACK_RESULT", DEFAULT))
+    result = load_result(chosen)
 except (FileNotFoundError, ValueError) as error:
     st.error(str(error))
     st.stop()
 
 if is_synthetic(result):
     st.warning("SYNTHETIC data: not evidence about real mortgages.")
+elif result.get("rights"):
+    st.info(f"{result['source']} ({result['rights']}).")
 else:
     st.error("PRIVATE: not marked synthetic. Local use only; do not publish or share.")
 cohorts = result["settings"]["cohorts"]
-st.caption(f"Test cohort {cohorts['test'][0]} to {cohorts['test'][1]}. {DEFAULT_DEFINITION} "
-           f"{basis(result['settings']['lgd_assumed'])}")
+st.caption(f"Test cohort {cohorts['test'][0]} to {cohorts['test'][1]}. {result.get('definition', DEFAULT_DEFINITION)} "
+           f"{result.get('loss_basis', basis(result['settings']['lgd_assumed']))}")
 name = st.selectbox("Model", list(result["models"]))
 model = result["models"][name]
 st.subheader(f"Calibration by bucket (rating: {model['rating']})")
@@ -52,3 +61,14 @@ st.subheader("Champion against challenger (same test loans)")
 st.dataframe(pd.DataFrame(
     {n: {k: m[k] for k in ("auc", "gini", "ks", "psi", "rating")}
      | {"expected_loss_usd": m["el"]["total"]} for n, m in result["models"].items()}).T)
+
+if "checks" in result:
+    checks = result["checks"]
+    st.subheader("Level against ranking")
+    one, two, three = st.columns(3)
+    one.metric("Predicted default rate", f"{checks['predicted_rate']:.2%}")
+    two.metric("Observed default rate", f"{checks['actual_rate']:.2%}")
+    three.metric("Observed / predicted", f"{checks['actual_over_predicted']:.1f}x")
+    leak = checks["leakage"]
+    st.caption(f"Leakage check: adding '{leak['field']}', which is rewritten after the outcome, moves AUC from "
+               f"{leak['auc_without']:.3f} to {leak['auc_with']:.3f}. It is excluded from the model.")

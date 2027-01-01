@@ -1,4 +1,4 @@
-"""Public loan sample. Real rows are refused: see docs/data_terms.md."""
+"""Public loan sample. Real rows are refused unless their source is in the public domain."""
 import pandas as pd
 from riskcore.mc import stream
 
@@ -6,8 +6,10 @@ ALLOWED = ["pd", "bucket", "defaulted", "vintage"]
 SIZE = 2000
 
 
-def public_sample(rows: pd.DataFrame, *, synthetic: bool, seed: int = 20261215) -> list[dict]:
-    if not synthetic:
+def public_sample(
+    rows: pd.DataFrame, *, synthetic: bool, public_domain: bool = False, seed: int = 20261215
+) -> list[dict]:
+    if not (synthetic or public_domain):
         raise PermissionError("publishing real loan rows is not permitted (docs/data_terms.md)")
     if sorted(rows.columns) != sorted(ALLOWED):
         raise ValueError(f"sample rows may only hold {ALLOWED}")

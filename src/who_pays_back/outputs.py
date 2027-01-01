@@ -9,6 +9,8 @@ from who_pays_back.app_data import is_synthetic
 from who_pays_back.export import export_scene
 from who_pays_back.memo import write_memo
 from who_pays_back.run import run, run_demo
+from who_pays_back.sba import run_studies
+from who_pays_back.sba_memo import write_sba_memo
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -43,4 +45,12 @@ def build(root: Path, config: str | None = None, per_year: int = 4000) -> Path:
     write_memo(result, out / "memo.pdf")
     if is_synthetic(result):
         export_scene(result, out / "scene2_credit.json", _commit())
+    return out
+
+
+def build_sba(root: Path, folder) -> Path:
+    """Both SBA studies (calm and crisis test), each with its result and memo."""
+    out = Path(root) / "outputs" / "sba"
+    for name, result in run_studies(Path(folder), out).items():
+        write_sba_memo(result, out / name / "memo.pdf")
     return out
