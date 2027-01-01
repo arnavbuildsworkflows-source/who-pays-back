@@ -19,9 +19,11 @@ def assign(pd_scores, cuts) -> np.ndarray:
     return np.searchsorted(cuts, np.asarray(pd_scores, dtype=float), side="right") + 1
 
 
-def bucket_table(cuts, pd_scores, defaulted) -> pd.DataFrame:
+def bucket_table(cuts, pd_scores, defaulted, grouped_by=None) -> pd.DataFrame:
+    """Calibration by bucket. `grouped_by` keeps each loan in the bucket of another score, so that an
+    adjusted score is tested on the same ten groups of loans as the original."""
     scores, y = np.asarray(pd_scores, dtype=float), np.asarray(defaulted, dtype=int)
-    bucket = assign(scores, cuts)
+    bucket = assign(scores if grouped_by is None else grouped_by, cuts)
     rows = []
     for b in range(1, N_BUCKETS + 1):
         mask = bucket == b

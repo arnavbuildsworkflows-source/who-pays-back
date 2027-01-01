@@ -105,6 +105,14 @@ def test_study_reports_level_shift_and_leakage(tmp_path):
     assert result["settings"]["lgd_assumed"] == pytest.approx(0.5)
 
 
+def test_shifted_scores_are_tested_on_the_original_groups_of_loans(tmp_path):
+    result = _result(tmp_path)
+    shifted = result["checks"]["hindsight_shift"]["buckets"]
+    assert [row["n"] for row in shifted] == [row["n"] for row in result["models"]["logistic"]["buckets"]]
+    before = [row["pd_mean"] for row in result["models"]["logistic"]["buckets"]]
+    assert all(after["pd_mean"] > was for after, was in zip(shifted, before))  # every group's forecast rose
+
+
 def test_memo_and_app_read_the_study(tmp_path, monkeypatch):
     result = _result(tmp_path)
     path = tmp_path / "result.json"

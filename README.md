@@ -9,15 +9,16 @@ On 152,833 SBA loans approved 2006-04 to 2007-12, the logistic model ranks with 
 
 | Test | Trained on | Test loans | AUC logistic | AUC tree | Predicted | Observed | Buckets failing | After a hindsight level shift | PSI | AUC with a leaky field |
 |---|---|---|---|---|---|---|---|---|---|---|
-| calm | 2010-2012 | 42,453 | 0.65 | 0.64 | 1.3% | 2.0% | 6/10 | 4/10 | 0.02 | 0.90 |
-| crisis | 2001-2002 | 152,833 | 0.62 | 0.63 | 3.2% | 12.3% | 10/10 | 0/10 | 0.29 | 0.82 |
+| calm | 2010-2012 | 42,453 | 0.65 | 0.64 | 1.3% | 2.0% | 6/10 | 6/10 | 0.02 | 0.90 |
+| crisis | 2001-2002 | 152,833 | 0.62 | 0.63 | 3.2% | 12.3% | 10/10 | 7/10 | 0.29 | 0.82 |
 
 What this shows and why: [docs/concepts.md](docs/concepts.md). Definitions and leakage evidence: [docs/sba.md](docs/sba.md).
 
 Three things to take from it:
 1. **Ranking and calibration are different properties.** In the crisis test riskier buckets still defaulted more,
    but defaults were 3.8 times the prediction. Moving every score by one constant
-   (possible only with hindsight) makes all ten buckets pass: the shape was right and the level was wrong.
+   (possible only with hindsight) repairs the three safest buckets and leaves 7 of 10 failing: the level
+   was the largest error, and the shape was wrong as well.
 2. **A model trained in good years cannot know a recession is coming.** Nothing in the loan file carries the
    economy. That is why expected loss was 197 million USD against 1,002 million charged off.
 3. **A too-good AUC is a warning.** One field that the lender rewrites after the outcome lifts AUC from

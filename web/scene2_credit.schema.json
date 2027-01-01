@@ -315,6 +315,10 @@
           "minimum": 1,
           "maximum": 10
          },
+         "n": {
+          "type": "integer",
+          "minimum": 0
+         },
          "pd_mean": {
           "type": "number",
           "minimum": 0,

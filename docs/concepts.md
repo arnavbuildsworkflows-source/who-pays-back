@@ -33,16 +33,20 @@ training. A random split would hide exactly the failure shown here.
 | Predicted default rate | 1.32% | 3.21% |
 | Observed default rate | 2.01% | 12.33% |
 | Buckets failing | 6 of 10 | 10 of 10 |
-| Failing after a one-constant shift | 4 of 10 | 0 of 10 |
+| Failing after a one-constant shift | 6 of 10 | 7 of 10 |
 | PSI | 0.020 | 0.293 |
 
 - **Ranking held up in the crisis test, calibration did not.** AUC was 0.62 against 0.65 in the calm test; the default rate was off by a
   factor of 3.8.
-- **The crisis error was one number.** Shift every log-odds by the same constant so the average matches, and no
-  bucket fails. Individual risk ordering is what the model learned; the state of the economy is what it could
-  not. Banks handle this with through-the-cycle adjustments and stress tests, not with a better classifier.
-- **The calm test fails more subtly.** Even after the shift, 4 buckets fail: the middle buckets default about as
-  often as each other, so the model separates the extremes but not the middle.
+- **The crisis error was mostly the level, and not only the level.** Shift every log-odds by the same constant
+  so the average matches, keeping each loan in its bucket, and the three safest buckets pass while 7 still
+  fail. Buckets 5 to 8 defaulted at 11 to 14% against a shifted forecast of 7 to 11%; the riskiest bucket
+  defaulted at 17% against 25%. Observed default rates level off from bucket 5 upward, where the model expected
+  them to keep climbing. The state of the economy is what the model could not know, and banks handle that with
+  through-the-cycle adjustments and stress tests; the shape error would need the model re-estimated.
+- **The calm test fails more subtly.** After the shift 6 buckets still fail: buckets 3 to 6 stay under-predicted
+  and the two riskiest become over-predicted. The middle buckets default about as often as each other, so the
+  model separates the extremes but not the middle.
 - **The tree does not beat the regression.** It puts loans into a few leaves, so many buckets are empty; its AUC
   is within 0.02 of the logistic model in both tests.
 - **PSI caught the crisis population shift** (0.29, above 0.25): by 2006-07 the mix had moved to small, fast-approved loans.
