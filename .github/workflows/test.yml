@@ -5,8 +5,20 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: who-pays-back
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: who-pays-back
+      # riskcore lives in the sibling repository and is installed from ../diversification-fails.
+      # While that repository is private, add a read-only token as the secret RISKCORE_READ_TOKEN.
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/diversification-fails
+          path: diversification-fails
+          token: ${{ secrets.RISKCORE_READ_TOKEN || github.token }}
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
