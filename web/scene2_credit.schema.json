@@ -25,7 +25,10 @@
    ],
    "properties": {
     "schema": {
-     "const": "scene2_credit/1.0"
+     "enum": [
+      "scene2_credit/1.0",
+      "scene2_credit/1.1"
+     ]
     },
     "repo": {
      "type": "string",
@@ -234,6 +237,126 @@
   "headline": {
    "type": "string",
    "minLength": 1
+  },
+  "study": {
+   "enum": [
+    "calm",
+    "crisis"
+   ]
+  },
+  "definition": {
+   "type": "string",
+   "minLength": 1
+  },
+  "checks": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "predicted_rate",
+    "actual_rate",
+    "actual_over_predicted",
+    "realised_loss",
+    "hindsight_shift",
+    "leakage"
+   ],
+   "properties": {
+    "predicted_rate": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "actual_rate": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "actual_over_predicted": {
+     "type": "number",
+     "minimum": 0
+    },
+    "realised_loss": {
+     "type": "number",
+     "minimum": 0
+    },
+    "hindsight_shift": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "failed_buckets",
+      "worst_gap",
+      "buckets"
+     ],
+     "properties": {
+      "failed_buckets": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10
+      },
+      "worst_gap": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "buckets": {
+       "type": "array",
+       "minItems": 10,
+       "maxItems": 10,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "b",
+         "pd_mean",
+         "verdict"
+        ],
+        "properties": {
+         "b": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+         },
+         "pd_mean": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "verdict": {
+          "enum": [
+           "pass",
+           "fail"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "leakage": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "field",
+      "auc_without",
+      "auc_with"
+     ],
+     "properties": {
+      "field": {
+       "type": "string",
+       "minLength": 1
+      },
+      "auc_without": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "auc_with": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     }
+    }
+   }
   }
  }
 }

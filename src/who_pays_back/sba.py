@@ -158,7 +158,9 @@ def evaluate_study(frame: pd.DataFrame, study: Study, out: Path, grid=GRID) -> d
             "actual_over_predicted": actual / float(predicted.mean()),
             "realised_loss": float(np.minimum(bad.charged_off, bad.amount).sum()),
             "hindsight_shift": {"failed_buckets": int((shifted.verdict == "fail").sum()),
-                                "worst_gap": float((shifted.default_rate - shifted.pd_mean).dropna().abs().max())},
+                                "worst_gap": float((shifted.default_rate - shifted.pd_mean).dropna().abs().max()),
+                                "buckets": [{"b": int(r.b), "pd_mean": float(r.pd_mean), "verdict": r.verdict}
+                                            for r in shifted.itertuples()]},
             "leakage": {"field": "loan term not a whole number of years", "auc_without": champion["auc"],
                         "auc_with": leaky_auc},
         },

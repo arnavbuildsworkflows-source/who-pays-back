@@ -20,6 +20,7 @@ from who_pays_back.sba import (
     severity,
     shift_to_rate,
 )
+from who_pays_back.sba_export import export_sba_scene
 from who_pays_back.sba_memo import write_sba_memo
 
 
@@ -114,3 +115,15 @@ def test_memo_and_app_read_the_study(tmp_path, monkeypatch):
     assert not app.exception and not app.error
     assert "public domain" in app.info[0].value and "charged off within 36 months" in app.caption[0].value
     assert app.metric[2].value.endswith("x")
+
+
+def test_site_scene_validates_and_carries_the_shifted_buckets(tmp_path):
+    result = _result(tmp_path)
+    scene = json.loads(export_sba_scene(result, tmp_path / "out" / "scene2_credit.json", "abc1234").read_text())
+    assert scene["meta"]["schema"] == "scene2_credit/1.1" and scene["study"] == "crisis"
+    shifted = scene["checks"]["hindsight_shift"]["buckets"]
+    assert [row["b"] for row in shifted] == list(range(1, 11))
+    assert sum(row["verdict"] == "fail" for row in shifted) == scene["checks"]["hindsight_shift"]["failed_buckets"]
+    assert len(scene["loans"]) <= 2000 and set(scene["loans"][0]) == {"pd", "bucket", "defaulted", "vintage"}
+    with pytest.raises(PermissionError):
+        export_sba_scene(result | {"rights": None}, tmp_path / "out" / "x.json", "abc1234")

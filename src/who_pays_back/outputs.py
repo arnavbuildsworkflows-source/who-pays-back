@@ -10,6 +10,7 @@ from who_pays_back.export import export_scene
 from who_pays_back.memo import write_memo
 from who_pays_back.run import run, run_demo
 from who_pays_back.sba import run_studies
+from who_pays_back.sba_export import export_sba_scene
 from who_pays_back.sba_memo import write_sba_memo
 
 REPO = Path(__file__).resolve().parents[2]
@@ -53,4 +54,5 @@ def build_sba(root: Path, folder) -> Path:
     out = Path(root) / "outputs" / "sba"
     for name, result in run_studies(Path(folder), out).items():
         write_sba_memo(result, out / name / "memo.pdf")
+        export_sba_scene(result, out / name / "scene2_credit.json", _commit())
     return out
