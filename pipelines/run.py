@@ -1,5 +1,5 @@
 """python pipelines/run.py --demo   (synthetic)
-python pipelines/run.py --config data/raw/config.json   (founder's approved files)
+python pipelines/run.py --config data/raw/config.json   (owner's approved files)
 python pipelines/run.py --sba ../open-data/raw   (SBA 7(a) loans, public domain)
 """
 import argparse

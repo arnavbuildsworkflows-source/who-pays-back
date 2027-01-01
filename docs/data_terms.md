@@ -67,7 +67,7 @@ Only the passages about redistribution and non-commercial use were read.
 
 General User Guide, Release 48 (October 2026): "To access the Single-Family Loan-Level
 Dataset, register and sign-in to Clarity Data Intelligence". Registration and
-acceptance are founder actions. The guide describes an annual sample of 50,000 loans
+acceptance are owner actions. The guide describes an annual sample of 50,000 loans
 per full vintage year, in pipe-delimited files without header rows.
 
 ## Position taken by this repository
@@ -78,15 +78,15 @@ per full vintage year, in pipe-delimited files without header rows.
 2. The research exception (dataset terms p.1) is in tension with the p.2 prohibition
    and with the general website terms for aggregate results (bucket table, AUC,
    expected loss). Publishing any real result, rows or aggregates, is not permitted
-   until the founder confirms it, preferably with Freddie Mac's written answer. A
+   until the owner confirms it, preferably with Freddie Mac's written answer. A
    job-seeking portfolio is not obviously "academic or research".
-3. Raw files and row-level outputs stay on the founder's machine. They are not
+3. Raw files and row-level outputs stay on the owner's machine. They are not
    committed, uploaded to CI, attached to releases, bundled with an app, or pasted
    into external services. No script downloads the data.
 4. The licence agreement for fee-based distribution is a separate commercial product
    and was not entered into.
 
-## Founder actions (unread or unconfirmed)
+## Owner actions (unread or unconfirmed)
 
 - Read the general website terms in a browser and confirm the quotation above.
 - Read the full licence agreement if a licence is considered; read the user guide's

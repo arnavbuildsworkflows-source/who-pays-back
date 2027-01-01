@@ -14,7 +14,7 @@ def test_synthetic_runs_pass_only_as_a_dry_run():
 
 
 @pytest.mark.parametrize("dry_run", [True, False])
-def test_real_results_are_refused_without_founder_clearance(dry_run, monkeypatch):
+def test_real_results_are_refused_without_owner_clearance(dry_run, monkeypatch):
     monkeypatch.setenv("REAL_PUBLICATION_CLEARED", "1")  # no environment shortcut
     assert release.REAL_PUBLICATION_CLEARED is False
     with pytest.raises(RuntimeError, match="not cleared"):

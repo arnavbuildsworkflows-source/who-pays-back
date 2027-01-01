@@ -1,6 +1,6 @@
 # Acquiring and preparing the dataset
 
-Founder steps. No agent or script registers, downloads or reads Freddie Mac data.
+Manual steps for the repository owner. No script registers, downloads or reads Freddie Mac data.
 Read [data_terms.md](data_terms.md) first: publishing any real result, rows or
 aggregates, is not cleared.
 

@@ -38,7 +38,7 @@ def run_demo(out_dir, per_year: int = 4000) -> dict:
 
 
 def run(config_path, out_dir) -> dict:
-    """Real run from a founder-written config; stops if an input is missing."""
+    """Real run from a owner-written config; stops if an input is missing."""
     require_private(Path(out_dir) / "result.json")
     config = json.loads(Path(config_path).read_text())
     for key in ("orig_path", "perf_path"):
