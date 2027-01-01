@@ -36,7 +36,7 @@ training. A random split would hide exactly the failure shown here.
 | Failing after a one-constant shift | 4 of 10 | 0 of 10 |
 | PSI | 0.020 | 0.293 |
 
-- **Ranking survived the crisis, calibration did not.** AUC moved by about 0.03; the default rate moved by a
+- **Ranking held up in the crisis test, calibration did not.** AUC was 0.62 against 0.65 in the calm test; the default rate was off by a
   factor of 3.8.
 - **The crisis error was one number.** Shift every log-odds by the same constant so the average matches, and no
   bucket fails. Individual risk ordering is what the model learned; the state of the economy is what it could

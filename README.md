@@ -15,8 +15,8 @@ On 152,833 SBA loans approved 2006-04 to 2007-12, the logistic model ranks with 
 What this shows and why: [docs/concepts.md](docs/concepts.md). Definitions and leakage evidence: [docs/sba.md](docs/sba.md).
 
 Three things to take from it:
-1. **Ranking and calibration are different properties.** In the crisis test the model's ordering of loans barely
-   changed, but defaults were 3.8 times the prediction. Moving every score by one constant
+1. **Ranking and calibration are different properties.** In the crisis test riskier buckets still defaulted more,
+   but defaults were 3.8 times the prediction. Moving every score by one constant
    (possible only with hindsight) makes all ten buckets pass: the shape was right and the level was wrong.
 2. **A model trained in good years cannot know a recession is coming.** Nothing in the loan file carries the
    economy. That is why expected loss was 197 million USD against 1,002 million charged off.
